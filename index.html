@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Status Report - Interativo</title>
+      <style>
+         body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+         }
+
+         .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+         }
+
+         .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         }
+
+         .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+         }
+
+         .form-group {
+            display: flex;
+            flex-direction: column;
+         }
+
+         label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+         }
+
+         input,
+         select,
+         textarea {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+         }
+
+         textarea {
+            min-height: 80px;
+            resize: vertical;
+         }
+
+         button {
+            background-color: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+         }
+
+         button:hover {
+            background-color: #45a049;
+         }
+
+         .btn-danger {
+            background-color: #f44336;
+         }
+
+         .btn-danger:hover {
+            background-color: #da190b;
+         }
+
+         .period-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         }
+
+         .projects-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         }
+
+         table {
+            width: 100%;
+            border-collapse: collapse;
+         }
+
+         th {
+            background-color: #4caf50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+         }
+
+         td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+         }
+
+         tr:hover {
+            background-color: #f5f5f5;
+         }
+
+         .status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+         }
+
+         .planejamento {
+            background-color: #ffeb3b;
+            color: #333;
+         }
+         .execucao {
+            background-color: #2196f3;
+            color: white;
+         }
+         .entrega {
+            background-color: #ff9800;
+            color: white;
+         }
+         .acompanhamento {
+            background-color: #9c27b0;
+            color: white;
+         }
+         .finalizacao {
+            background-color: #4caf50;
+            color: white;
+         }
+         .cancelado {
+            background-color: #f44336;
+            color: white;
+         }
+
+         .criticidade {
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+         }
+
+         .alta {
+            background-color: #ff5252;
+            color: white;
+         }
+         .media {
+            background-color: #ff9800;
+            color: white;
+         }
+         .baixa {
+            background-color: #4caf50;
+            color: white;
+         }
+         .altissima {
+            background-color: #8e24aa;
+            color: white;
+         }
+
+         .summary-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+         }
+
+         .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         }
+
+         .summary-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4caf50;
+         }
+
+         .highlights {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         }
+
+         .delete-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+         }
+
+         .delete-btn:hover {
+            background-color: #da190b;
+         }
+      </style>
+   </head>
+   <body>
+      <div class="header">
+         <h1>📊 Status Report de Projetos</h1>
+         <div class="form-group" style="max-width: 300px; margin: 0 auto">
+            <input
+               type="text"
+               id="setorNome"
+               placeholder="Digite o nome do setor..."
+               style="
+                  text-align: center;
+                  font-size: 16px;
+                  font-weight: bold;
+                  background: rgba(255, 255, 255, 0.2);
+                  color: white;
+                  border: 1px solid rgba(255, 255, 255, 0.3);
+               "
+            />
+         </div>
+      </div>
+
+      <!-- Informações Gerais -->
+      <div class="form-section">
+         <h3>📋 Informações Gerais</h3>
+         <div class="form-row">
+            <div class="form-group">
+               <label for="responsavelReport">Responsável pelo Report:</label>
+               <input
+                  type="text"
+                  id="responsavelReport"
+                  placeholder="Seu nome..."
+               />
+            </div>
+         </div>
+         <div class="form-group">
+            <label for="objetivoProjeto">🎯 Objetivo do Projeto:</label>
+            <textarea
+               id="objetivoProjeto"
+               placeholder="Descreva o objetivo geral do projeto..."
+            ></textarea>
+         </div>
+      </div>
+
+      <!-- Período será atualizado automaticamente -->
+      <div class="period-info">
+         <div>
+            <strong>Período:</strong>
+            <span id="periodoTexto">Será calculado automaticamente</span>
+         </div>
+         <div>
+            <strong>Responsável pelo Report:</strong>
+            <span id="responsavelTexto">-</span>
+         </div>
+         <div>
+            <strong>Status Geral do Projeto:</strong>
+            <span id="statusGeral" style="font-weight: bold; color: #4caf50"
+               >0%</span
+            >
+         </div>
+         <div>
+            <strong>Data de Atualização:</strong> <span id="dataAtual"></span>
+         </div>
+      </div>
+
+      <!-- Formulário para Adicionar Projetos -->
+      <div class="form-section">
+         <h3>➕ Adicionar Nova Etapa do Projeto</h3>
+         <div class="form-row">
+            <div class="form-group">
+               <label for="nomeEtapa">Nome da Etapa:</label>
+               <input
+                  type="text"
+                  id="nomeEtapa"
+                  placeholder="Ex: Levantamento de Requisitos"
+               />
+            </div>
+            <div class="form-group">
+               <label for="faseAtual">Fase Atual:</label>
+               <select id="faseAtual">
+                  <option value="">Selecione a fase...</option>
+                  <option value="planejamento">Planejamento</option>
+                  <option value="execucao">Execução</option>
+                  <option value="entrega">Entrega</option>
+                  <option value="acompanhamento">Acompanhamento</option>
+                  <option value="finalizacao">Finalização</option>
+                  <option value="cancelado">Cancelado</option>
+               </select>
+            </div>
+            <div class="form-group">
+               <label for="criticidadeEtapa">Criticidade:</label>
+               <select id="criticidadeEtapa">
+                  <option value="">Selecione...</option>
+                  <option value="baixa">Baixa</option>
+                  <option value="media">Média</option>
+                  <option value="alta">Alta</option>
+                  <option value="altissima">Altíssima</option>
+               </select>
+            </div>
+         </div>
+         <div class="form-row">
+            <div class="form-group">
+               <label for="statusDetalhado">Status Detalhado:</label>
+               <textarea
+                  id="statusDetalhado"
+                  placeholder="Descreva o status atual da etapa..."
+               ></textarea>
+            </div>
+         </div>
+         <div class="form-row">
+            <div class="form-group">
+               <label for="prazoInicial">Data Inicial:</label>
+               <input type="date" id="prazoInicial" />
+            </div>
+            <div class="form-group">
+               <label for="prazoFinal">Data Final:</label>
+               <input type="date" id="prazoFinal" />
+            </div>
+            <div class="form-group">
+               <label for="responsavelEtapa">Responsável:</label>
+               <input
+                  type="text"
+                  id="responsavelEtapa"
+                  placeholder="Nome do responsável"
+               />
+            </div>
+            <div class="form-group">
+               <label for="progressoEtapa">Progresso (%):</label>
+               <input
+                  type="number"
+                  id="progressoEtapa"
+                  min="0"
+                  max="100"
+                  placeholder="0"
+               />
+            </div>
+         </div>
+         <button onclick="adicionarEtapa()">Adicionar Etapa</button>
+      </div>
+
+      <!-- Resumo Executivo -->
+      <div class="summary-section">
+         <div class="summary-card">
+            <div class="summary-number" id="totalEtapas">0</div>
+            <div>Total de Etapas</div>
+         </div>
+         <div class="summary-card">
+            <div class="summary-number" style="color: #4caf50" id="emAndamento">
+               0
+            </div>
+            <div>Em Andamento</div>
+         </div>
+         <div class="summary-card">
+            <div class="summary-number" style="color: #ff9800" id="atrasadas">
+               0
+            </div>
+            <div>Atrasadas</div>
+         </div>
+         <div class="summary-card">
+            <div class="summary-number" style="color: #2196f3" id="finalizadas">
+               0
+            </div>
+            <div>Finalizadas</div>
+         </div>
+      </div>
+
+      <!-- Tabela de Etapas -->
+      <div class="projects-table">
+         <table>
+            <thead>
+               <tr>
+                  <th>Etapa</th>
+                  <th>Fase Atual</th>
+                  <th>Status Detalhado</th>
+                  <th>Período</th>
+                  <th>Criticidade</th>
+                  <th>Responsável</th>
+                  <th>% Progresso</th>
+                  <th>Ações</th>
+               </tr>
+            </thead>
+            <tbody id="tabelaEtapas">
+               <!-- Etapas serão adicionadas aqui -->
+            </tbody>
+         </table>
+      </div>
+
+      <!-- Destaques do Período -->
+      <div class="highlights">
+         <h3>🎯 Principais Destaques do Período</h3>
+         <textarea
+            id="destaquesTexto"
+            placeholder="Digite os principais destaques, conquistas e marcos alcançados neste período..."
+            style="width: 100%; min-height: 100px"
+         ></textarea>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px">
+         <button onclick="imprimirReport()" style="background-color: #2196f3">
+            🖨️ Gerar Relatório Final
+         </button>
+      </div>
+
+      <script>
+         let etapas = [];
+
+         document.addEventListener("DOMContentLoaded", function () {
+            const hoje = new Date();
+            const dataFormatada = hoje.toLocaleDateString("pt-BR");
+            document.getElementById("dataAtual").textContent = dataFormatada;
+         });
+
+         function adicionarEtapa() {
+            const nomeEtapa = document.getElementById("nomeEtapa").value;
+            const faseAtual = document.getElementById("faseAtual").value;
+            const statusDetalhado =
+               document.getElementById("statusDetalhado").value;
+            const prazoInicial = document.getElementById("prazoInicial").value;
+            const prazoFinal = document.getElementById("prazoFinal").value;
+            const criticidade =
+               document.getElementById("criticidadeEtapa").value;
+            const responsavel =
+               document.getElementById("responsavelEtapa").value;
+            const progresso = document.getElementById("progressoEtapa").value;
+
+            if (!nomeEtapa || !faseAtual || !criticidade || !responsavel) {
+               alert("Por favor, preencha todos os campos obrigatórios!");
+               return;
+            }
+            const etapa = {
+               id: Date.now(),
+               nome: nomeEtapa,
+               fase: faseAtual,
+               status: statusDetalhado,
+               dataInicial: prazoInicial,
+               dataFinal: prazoFinal,
+               criticidade: criticidade,
+               responsavel: responsavel,
+               progresso: progresso || 0,
+            };
+
+            etapas.push(etapa);
+            atualizarTabela();
+            atualizarPeriodo();
+            atualizarResumo();
+            limparFormulario();
+         }
+
+         function atualizarTabela() {
+            const tbody = document.getElementById("tabelaEtapas");
+            tbody.innerHTML = "";
+
+            etapas.forEach((etapa) => {
+               const tr = document.createElement("tr");
+
+               let periodo = "";
+               if (etapa.dataInicial && etapa.dataFinal) {
+                  const dataIni = new Date(
+                     etapa.dataInicial
+                  ).toLocaleDateString("pt-BR");
+                  const dataFim = new Date(etapa.dataFinal).toLocaleDateString(
+                     "pt-BR"
+                  );
+                  periodo = `${dataIni} - ${dataFim}`;
+               } else if (etapa.dataInicial) {
+                  periodo = `Início: ${new Date(
+                     etapa.dataInicial
+                  ).toLocaleDateString("pt-BR")}`;
+               } else if (etapa.dataFinal) {
+                  periodo = `Fim: ${new Date(
+                     etapa.dataFinal
+                  ).toLocaleDateString("pt-BR")}`;
+               }
+
+               tr.innerHTML = `
+                    <td><strong>${etapa.nome}</strong></td>
+                    <td><span class="status ${etapa.fase}">${
+                  etapa.fase.charAt(0).toUpperCase() + etapa.fase.slice(1)
+               }</span></td>
+                    <td>${etapa.status || "-"}</td>
+                    <td>${periodo || "Não definido"}</td>
+                    <td><span class="criticidade ${etapa.criticidade}">${
+                  etapa.criticidade.charAt(0).toUpperCase() +
+                  etapa.criticidade.slice(1)
+               }</span></td>
+                    <td>${etapa.responsavel}</td>
+                    <td>${etapa.progresso}%</td>
+                    <td><button class="delete-btn" onclick="removerEtapa(${
+                       etapa.id
+                    })">Remover</button></td>
+                `;
+
+               tbody.appendChild(tr);
+            });
+         }
+         function removerEtapa(id) {
+            if (confirm("Tem certeza que deseja remover esta etapa?")) {
+               etapas = etapas.filter((etapa) => etapa.id !== id);
+               atualizarTabela();
+               atualizarPeriodo();
+               atualizarResumo();
+            }
+         }
+         function atualizarPeriodo() {
+            const responsavel =
+               document.getElementById("responsavelReport").value;
+            document.getElementById("responsavelTexto").textContent =
+               responsavel || "-";
+
+            if (etapas.length === 0) {
+               document.getElementById("periodoTexto").textContent =
+                  "Nenhuma etapa cadastrada";
+               document.getElementById("statusGeral").textContent = "0%";
+               document.getElementById("statusGeral").style.color = "#999";
+               return;
+            }
+            const somaProgressos = etapas.reduce(
+               (soma, etapa) => soma + parseInt(etapa.progresso || 0),
+               0
+            );
+            const mediaProgresso = Math.round(somaProgressos / etapas.length);
+
+            document.getElementById(
+               "statusGeral"
+            ).textContent = `${mediaProgresso}%`;
+
+            if (mediaProgresso >= 80) {
+               document.getElementById("statusGeral").style.color = "#4CAF50";
+            } else if (mediaProgresso >= 50) {
+               document.getElementById("statusGeral").style.color = "#ff9800";
+            } else if (mediaProgresso >= 20) {
+               document.getElementById("statusGeral").style.color = "#f44336";
+            } else {
+               document.getElementById("statusGeral").style.color = "#999";
+            }
+            let menorData = null;
+            let maiorData = null;
+
+            etapas.forEach((etapa) => {
+               if (etapa.dataInicial) {
+                  const dataIni = new Date(etapa.dataInicial);
+                  if (!menorData || dataIni < menorData) {
+                     menorData = dataIni;
+                  }
+               }
+
+               if (etapa.dataFinal) {
+                  const dataFim = new Date(etapa.dataFinal);
+                  if (!maiorData || dataFim > maiorData) {
+                     maiorData = dataFim;
+                  }
+               }
+            });
+
+            let periodoTexto = "";
+            if (menorData && maiorData) {
+               periodoTexto = `${menorData.toLocaleDateString(
+                  "pt-BR"
+               )} - ${maiorData.toLocaleDateString("pt-BR")}`;
+            } else if (menorData) {
+               periodoTexto = `A partir de ${menorData.toLocaleDateString(
+                  "pt-BR"
+               )}`;
+            } else if (maiorData) {
+               periodoTexto = `Até ${maiorData.toLocaleDateString("pt-BR")}`;
+            } else {
+               periodoTexto = "Datas não definidas";
+            }
+
+            document.getElementById("periodoTexto").textContent = periodoTexto;
+         }
+
+         function atualizarResumo() {
+            const total = etapas.length;
+            let emAndamento = 0;
+            let atrasadas = 0;
+            let finalizadas = 0;
+
+            const hoje = new Date();
+
+            etapas.forEach((etapa) => {
+               if (etapa.fase === "finalizacao") {
+                  finalizadas++;
+               } else if (
+                  etapa.fase === "planejamento" ||
+                  etapa.fase === "execucao" ||
+                  etapa.fase === "entrega" ||
+                  etapa.fase === "acompanhamento"
+               ) {
+                  emAndamento++;
+
+                  if (etapa.dataFinal) {
+                     const dataFinal = new Date(etapa.dataFinal);
+                     if (dataFinal < hoje && etapa.progresso < 100) {
+                        atrasadas++;
+                        emAndamento--;
+                     }
+                  }
+               }
+            });
+
+            document.getElementById("totalEtapas").textContent = total;
+            document.getElementById("emAndamento").textContent = emAndamento;
+            document.getElementById("atrasadas").textContent = atrasadas;
+            document.getElementById("finalizadas").textContent = finalizadas;
+         }
+
+         function limparFormulario() {
+            document.getElementById("nomeEtapa").value = "";
+            document.getElementById("faseAtual").value = "";
+            document.getElementById("statusDetalhado").value = "";
+            document.getElementById("prazoInicial").value = "";
+            document.getElementById("prazoFinal").value = "";
+            document.getElementById("criticidadeEtapa").value = "";
+            document.getElementById("responsavelEtapa").value = "";
+            document.getElementById("progressoEtapa").value = "";
+         }
+         document
+            .getElementById("responsavelReport")
+            .addEventListener("input", function () {
+               atualizarPeriodo();
+            });
+         function imprimirReport() {
+            const setor =
+               document.getElementById("setorNome").value ||
+               "Setor não informado";
+            const objetivo =
+               document.getElementById("objetivoProjeto").value ||
+               "Objetivo não informado";
+            const responsavel =
+               document.getElementById("responsavelReport").value ||
+               "Não informado";
+            const destaques =
+               document.getElementById("destaquesTexto").value ||
+               "Nenhum destaque informado";
+            const dataAtual = document.getElementById("dataAtual").textContent;
+            const periodo = document.getElementById("periodoTexto").textContent;
+            const statusGeral =
+               document.getElementById("statusGeral").textContent;
+
+            if (etapas.length === 0) {
+               alert(
+                  "Adicione pelo menos uma etapa antes de gerar o relatório!"
+               );
+               return;
+            }
+            let relatorioHTML = `
+        <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 20px 0;">
+            <div style="text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h1>📊 Relatório de Status</h1>
+                <h2>${setor}</h2>
+                <p><strong>Data de Geração:</strong> ${dataAtual}</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <h3>👤 Responsável</h3>
+                    <p><strong>${responsavel}</strong></p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <h3>📅 Período</h3>
+                    <p><strong>${periodo}</strong></p>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #4caf50;">
+                    <h3>📈 Status Geral</h3>
+                    <p style="font-size: 1.5em; color: #4caf50;"><strong>${statusGeral}</strong></p>
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h2 style="color: #333; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">🎯 Objetivo</h2>
+                <p style="background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #4caf50;">${objetivo}</p>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h2 style="color: #333; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">📊 Resumo</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div style="text-align: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 2em; font-weight: bold; color: #4caf50;">${
+                           document.getElementById("totalEtapas").textContent
+                        }</div>
+                        <div>Total</div>
+                    </div>
+                    <div style="text-align: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 2em; font-weight: bold; color: #4caf50;">${
+                           document.getElementById("emAndamento").textContent
+                        }</div>
+                        <div>Em Andamento</div>
+                    </div>
+                    <div style="text-align: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 2em; font-weight: bold; color: #ff9800;">${
+                           document.getElementById("atrasadas").textContent
+                        }</div>
+                        <div>Atrasadas</div>
+                    </div>
+                    <div style="text-align: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 2em; font-weight: bold; color: #2196f3;">${
+                           document.getElementById("finalizadas").textContent
+                        }</div>
+                        <div>Finalizadas</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h2 style="color: #333; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">📋 Etapas</h2>
+                <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="background-color: #4caf50; color: white;">
+                            <th style="padding: 12px; text-align: left;">Etapa</th>
+                            <th style="padding: 12px; text-align: left;">Fase</th>
+                            <th style="padding: 12px; text-align: left;">Responsável</th>
+                            <th style="padding: 12px; text-align: left;">Progresso</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            etapas.forEach((etapa) => {
+               relatorioHTML += `
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 12px;"><strong>${
+                               etapa.nome
+                            }</strong></td>
+                            <td style="padding: 12px;">${
+                               etapa.fase.charAt(0).toUpperCase() +
+                               etapa.fase.slice(1)
+                            }</td>
+                            <td style="padding: 12px;">${etapa.responsavel}</td>
+                            <td style="padding: 12px;"><strong>${
+                               etapa.progresso
+                            }%</strong></td>
+                        </tr>`;
+            });
+
+            relatorioHTML += `
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin: 20px 0;">
+                <h2 style="color: #333; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">🎯 Destaques</h2>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; border-left: 4px solid #4caf50; white-space: pre-line;">${destaques}</div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button onclick="window.print()" style="background: #4caf50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px;">🖨️ Imprimir</button>
+                <button onclick="voltarFormulario()" style="background: #757575; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px;">↩️ Voltar</button>
+            </div>
+        </div>
+    `;
+
+            document.body.innerHTML = relatorioHTML;
+         }
+
+         function voltarFormulario() {
+            location.reload();
+         }
+      </script>
+   </body>
+</html>
